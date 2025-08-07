@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>技术考古</title>
+<style>
+/* Twine默认样式 - 改进的配色方案 */
+body {
+  margin: 0;
+  padding: 2em;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  font-family: Georgia, serif;
+  font-size: 18px;
+  line-height: 1.8;
+  color: #333;
+  box-sizing: border-box;
+}
+
+#passage-container {
+  max-width: 800px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 2.5em;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+}
+
+tw-link, a {
+  color: #4a69bd;
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s;
+  padding: 3px 8px;
+  border-radius: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+tw-link:hover, a:hover {
+  background: #e8f0ff;
+  color: #2c3e50;
+  border-bottom: 2px solid #4a69bd;
+}
+
+.thought {
+  font-style: italic;
+  color: #666;
+  margin: 1.2em 0;
+  padding: 1em;
+  background: #f8f9fa;
+  border-left: 4px solid #a29bfe;
+  border-radius: 4px;
+}
+
+.speaker {
+  font-weight: bold;
+  color: #e17055;
+  display: inline-block;
+  margin-right: 5px;
+}
+
+h1 {
+  text-align: center;
+  color: #2d3436;
+  font-size: 2.5em;
+  margin-bottom: 1em;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+h2 {
+  color: #2d3436;
+  border-bottom: 2px solid #dfe6e9;
+  padding-bottom: 0.5em;
+  margin-bottom: 1em;
+}
+
+.choice-list {
+  margin: 2em 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice-list li {
+  margin: 0.8em 0;
+  padding: 0.8em 1.2em;
+  background: #f0f3f7;
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.choice-list li:hover {
+  background: #e0e6ed;
+  transform: translateX(5px);
+}
+
+.choice-list li a {
+  display: block;
+  color: #2c3e50;
+  font-weight: normal;
+}
+
+p {
+  margin: 1em 0;
+  color: #2d3436;
+}
+</style>
+<script>
+// 简单的Twine引擎实现
+window.onload = function() {
+  const story = {
+    currentPassage: 'Start',
+    passages: {},
+    variables: {
+      mathUnderstanding: 0,
+      nancySupport: 0,
+      creativity: 0,
+      confidence: 0
+    }
+  };
+
+  // 显示段落
+  function showPassage(name) {
+    const passage = story.passages[name];
+    if (!passage) {
+      document.getElementById('passage-container').innerHTML = '<p>段落不存在: ' + name + '</p>';
+      return;
+    }
+    
+    story.currentPassage = name;
+    let html = passage.content;
+    
+    // 处理链接
+    html = html.replace(/\[\[([^\]]+)\]\]/g, function(match, p1) {
+      const parts = p1.split('->');
+      const text = parts[0].trim();
+      const target = parts[1] ? parts[1].trim() : text;
+      return '<a href="#" onclick="showPassage(\'' + target + '\'); return false;">' + text + '</a>';
+    });
+    
+    // 处理变量
+    html = html.replace(/\$(\w+)/g, function(match, p1) {
+      return story.variables[p1] || 0;
+    });
+    
+    document.getElementById('passage-container').innerHTML = html;
+    window.scrollTo(0, 0);
+  }
+
+  // 定义所有段落
+  story.passages['Start'] = {
+    content: `
+      <h1>技术考古</h1>
+      <p>我盯着咖啡杯里的奶泡，看它们慢慢散开，像墨水滴进清水里。</p>
+      <p>对面的Dr. Math正在说着什么富里叶变换。</p>
+      <p class="thought">我是来做"技术考古"的，想听听扩散模型背后的人文故事，可这位数学博士显然理解成了要给我上一堂随机过程课。</p>
+      <p>我该怎么办？</p>
+      <ul class="choice-list">
+        <li>[[努力理解他的数学解释->TryMath]]</li>
+        <li>[[用自己的方式理解->FindMetaphor]]</li>
+        <li>[[直接说出我的困惑->BeHonest]]</li>
+      </ul>
+    `
+  };
+
+  story.passages['TryMath'] = {
+    content: `
+      <p>我深吸一口气，决定努力跟上Dr. Math的思路。</p>
+      <p><span class="speaker">Dr. Math：</span>"所以你看，前向过程可以用带漂移项的布朗运动来描述，噪声项由维纳过程驱动..."</p>
+      <p>我拿出笔记本，开始记录这些陌生的术语。也许理解技术，就要先理解它的语言？</p>
+      <p class="thought">虽然听不太懂，但我能感受到他眼中的热情。对他来说，这些方程就像诗歌一样美丽。</p>
+      <p>[[继续听下去->Chapter1_Math]]</p>
+    `
+  };
+
+  story.passages['FindMetaphor'] = {
+    content: `
+      <p>我打断了Dr. Math的讲解。</p>
+      <p><span class="speaker">我：</span>"那个...就像照片从清晰变模糊，然后我们要学会怎么让它变回清晰？"</p>
+      <p>Dr. Math皱了皱眉，表情有点痛苦。</p>
+      <p><span class="speaker">Dr. Math：</span>"这个比喻...不够准确。准确地说，是在高维空间中的概率分布变换..."</p>
+      <p class="thought">看来用比喻理解数学，对数学家来说是种折磨。但对我来说，这是唯一的方式。</p>
+      <p>[[坚持用比喻->Chapter1_Metaphor]]</p>
+    `
+  };
+
+  story.passages['BeHonest'] = {
+    content: `
+      <p>我放下咖啡杯，诚实地看着Dr. Math。</p>
+      <p><span class="speaker">我：</span>"Dr. Math，我得承认，我完全听不懂你在说什么。我是学比较文学的，来这里是想了解技术背后的故事，而不是数学证明。"</p>
+      <p>Dr. Math愣了一下，推了推眼镜。</p>
+      <p><span class="speaker">Dr. Math：</span>"哦...那你为什么要了解扩散模型？"</p>
+      <p><span class="speaker">我：</span>"因为我害怕被AI取代，所以想了解它。从人文的角度。"</p>
+      <p class="thought">说出来了，终于说出来了。</p>
+      <p>[[等待他的回应->Chapter1_Honest]]</p>
+    `
+  };
+
+  // 第一幕：三条路线
+  story.passages['Chapter1_Math'] = {
+    content: `
+      <h2>第一幕：僵局（数学路线）</h2>
+      <p>我继续努力记笔记，试图理解Dr. Math的讲解。</p>
+      <p><span class="speaker">Dr. Math：</span>"变分界在这里起到关键作用，ELBO，也就是Evidence Lower Bound..."</p>
+      <p>他推了推眼镜，指着我咖啡杯里的奶泡："如果这些泡沫足够小，它们的运动其实就是二维布朗运动——"</p>
+      <p>他停顿了一下，皱起眉头："不对，等等，这里要考虑表面张力造成的曲率，严格来说不能这么类比..."</p>
+      <p class="thought">我感觉自己像个试图爬树的鱼。也许我真的不适合这个。</p>
+      <p>就在这时，咖啡店的门铃响了。</p>
+      <p>[[Nancy来了->NancyArrives]]</p>
+    `
+  };
+  
+  story.passages['Chapter1_Metaphor'] = {
+    content: `
+      <h2>第一幕：僵局（比喻路线）</h2>
+      <p>我坚持用自己的方式理解。</p>
+      <p><span class="speaker">我：</span>"所以...就像一个醉汉要回家，但不知道路？"</p>
+      <p>Dr. Math的表情更痛苦了："这种拟人化的解释会误导初学者。score function不是什么'隐形的力量'，它是能量函数的负梯度..."</p>
+      <p><span class="speaker">我：</span>"但如果我们把它想象成..."</p>
+      <p><span class="speaker">Dr. Math：</span>"不，你不能这样想象。数学是精确的。"</p>
+      <p class="thought">完了。我们又要开始鸡同鸭讲了。</p>
+      <p>就在气氛变得尴尬时，咖啡店的门铃响了。</p>
+      <p>[[一个救星出现->NancyArrives]]</p>
+    `
+  };
+  
+  story.passages['Chapter1_Honest'] = {
+    content: `
+      <h2>第一幕：僵局（诚实路线）</h2>
+      <p>Dr. Math沉默了一会儿，然后叹了口气。</p>
+      <p><span class="speaker">Dr. Math：</span>"我理解你的恐惧。但要真正理解AI，必须理解它的数学基础。"</p>
+      <p><span class="speaker">我：</span>"可是，当初发明这些技术的人，他们也是从某种直觉开始的吧？"</p>
+      <p>Dr. Math摇摇头："不，这是严格的数学推导。从统计物理的角度..."</p>
+      <p class="thought">看来诚实也改变不了什么。我们还是在两个世界。</p>
+      <p>咖啡店的门铃响了，打破了这份无奈。</p>
+      <p>[[有人来了->NancyArrives]]</p>
+    `
+  };
+  
+  // Nancy登场
+  story.passages['NancyArrives'] = {
+    content: `
+      <h2>第二幕：Nancy的到来</h2>
+      <p>"不好意思啊，路上堵车！"</p>
+      <p>一个穿着印有"I speak fluent GAN"T恤的女生风风火火地冲进来，金发在脑后扎成马尾，手里拿着个超大杯的焦糖玛奇朵。</p>
+      <p><span class="speaker">Nancy：</span>"哟，已经开始了？"她一屁股坐下，立刻察觉到气氛不对，"怎么了，看起来像刚考完qual的PhD..."</p>
+      <p><span class="speaker">我：</span>"我们在讨论扩散模型，但是..."</p>
+      <p><span class="speaker">Nancy：</span>"但是Dr. Math又在背方程？"她咧嘴一笑，转向Dr. Math，"老兄，你是不是又从朗之万动力学开始讲了？"</p>
+      <p>Dr. Math板着脸："基础很重要。不理解随机过程，怎么理解扩散模型？"</p>
+      <p>我该站在谁这边？</p>
+      <ul class="choice-list">
+        <li>[[支持Nancy的直观解释->SupportNancy]]</li>
+        <li>[[为Dr. Math的严谨辩护->DefendMath]]</li>
+        <li>[[保持中立观察->StayNeutral]]</li>
+      </ul>
+    `
+  };
+  
+  story.passages['SupportNancy'] = {
+    content: `
+      <p><span class="speaker">我：</span>"其实，Nancy，我更想听听直观的解释。比喻对我来说更容易理解。"</p>
+      <p>Nancy对我眨眨眼："听着，晓琳——我可以叫你晓琳吧？扩散模型其实特简单。想象一个喝醉的人要回家..."</p>
+      <p><span class="speaker">Dr. Math：</span>"又是这个比喻，醉汉随机游走，太粗糙了。"</p>
+      <p><span class="speaker">Nancy：</span>"别理他。你看啊，这个醉汉站在马路上，完全不知道家在哪儿。但是！每走一步，都有一个隐形的力量轻轻推他往家的方向走。"</p>
+      <p class="thought">醉汉回家...我脑海里浮现出大学时期喝醉的室友在校园里转圈的画面。好像...有点懂了？</p>
+      <p>[[继续听Nancy解释->NancyExplains]]</p>
+    `
+  };
+  
+  story.passages['DefendMath'] = {
+    content: `
+      <p><span class="speaker">我：</span>"不过Dr. Math说得也有道理，理解基础很重要..."</p>
+      <p>Dr. Math点点头，露出赞许的表情。</p>
+      <p><span class="speaker">Nancy：</span>"哎呀，基础固然重要，但不是每个人都需要从测度论开始学AI吧？"</p>
+      <p><span class="speaker">Dr. Math：</span>"如果不理解数学，就只是在玩黑盒子。"</p>
+      <p><span class="speaker">Nancy：</span>"黑盒子怎么了？能用不就行了？"</p>
+      <p class="thought">看来我无意中点燃了导火索...</p>
+      <p>[[他们要吵起来了->TheArgument]]</p>
+    `
+  };
+  
+  story.passages['StayNeutral'] = {
+    content: `
+      <p>我决定不表态，静静观察这两位专家。</p>
+      <p><span class="speaker">Nancy：</span>"晓琳，让我猜猜，Dr. Math是不是跟你讲了一堆SDE、PDE、ODE？"</p>
+      <p>我尴尬地点点头。</p>
+      <p><span class="speaker">Nancy：</span>"典型！你们这些人就会玩字母汤！"</p>
+      <p><span class="speaker">Dr. Math：</span>"至少比你那些幼稚的比喻强。'醉汉回家'？这能解释什么？"</p>
+      <p class="thought">有意思，同一个技术，两种完全不同的理解方式。这种分歧本身，可能比技术细节更值得记录。</p>
+      <p>[[观察他们的争论->TheArgument]]</p>
+    `
+  };
+
+  // 第三幕：争吵场景
+  story.passages['NancyExplains'] = {
+    content: `
+      <h2>第三幕：激烈的争论</h2>
+      <p><span class="speaker">Nancy：</span>"我们从头说起吧。2015年，Sohl-Dickstein他们发现了一件特别酷的事。"</p>
+      <p><span class="speaker">Dr. Math：</span>"2015年的工作还很初步，真正的突破是2020年的DDPM..."</p>
+      <p><span class="speaker">Nancy：</span>"让我说完！关键是，如果你把一张清晰的图片，一点一点加噪声，加到最后就变成了纯噪声，对吧？"</p>
+      <p>我点头。这个我能理解。</p>
+      <p><span class="speaker">Nancy：</span>"然后呢，如果你能学会这个过程的逆过程——就是怎么一步步去掉噪声——那你就能从纯噪声生成图片了！"</p>
+      <p>Nancy兴奋地挥舞着手，差点打翻我的咖啡。</p>
+      <p>[[这时Dr. Math忍不住了->MathExplodes]]</p>
+    `
+  };
+
+  story.passages['TheArgument'] = {
+    content: `
+      <h2>第三幕：争吵升级</h2>
+      <p><span class="speaker">Nancy：</span>"DDPM就是高级版的图片编辑，加点噪声，去点噪声，就这么简单！"</p>
+      <p>Dr. Math的手在空中挥舞，差点打翻自己的咖啡。</p>
+      <p><span class="speaker">Dr. Math：</span>"图片编辑？！逆时SDE和时间反演有着深刻的物理意义——"</p>
+      <p><span class="speaker">Nancy：</span>"SDE、PDE、ODE，你们这些人就会玩字母汤！"</p>
+      <p class="thought">这场面...我一边紧张地观察着他们激动的手势，一边快速在本子上记录。两种思维方式的正面冲突。</p>
+      <p>我该怎么做？</p>
+      <ul class="choice-list">
+        <li>[[保持沉默，继续记录->SilentObserver]]</li>
+        <li>[[试图缓和气氛->TryToMediate]]</li>
+        <li>[[提出flow matching的问题->AskFlowMatching]]</li>
+      </ul>
+    `
+  };
+
+  story.passages['MathExplodes'] = {
+    content: `
+      <p><span class="speaker">Dr. Math：</span>"这个解释忽略了关键细节！前向过程是Markov链，每一步都是高斯转移核，而逆过程需要知道score function..."</p>
+      <p><span class="speaker">Nancy：</span>"哦天哪，你就不能让人好好理解个大概吗？"</p>
+      <p>空气突然变得紧张。隔壁桌的客人都看了过来。</p>
+      <p><span class="speaker">Dr. Math：</span>"数学之美？几个世纪的精确思维，被你说成'加噪声去噪声'？"</p>
+      <p><span class="speaker">Nancy：</span>"你那些宝贝Fokker-Planck方程，说白了不就是在描述一群confused的粒子怎么瞎转悠吗？"</p>
+      <p><span class="speaker">Dr. Math：</span>"Confused的粒子？！前向过程的平稳分布是由精确的数学刻画的——"</p>
+      <p class="thought">真正的戏码开始了...</p>
+      <p>[[继续观看这场学术之战->TheArgument]]</p>
+    `
+  };
+
+  story.passages['SilentObserver'] = {
+    content: `
+      <p>我决定保持沉默，专心记录这场精彩的辩论。</p>
+      <p><span class="speaker">Dr. Math：</span>"你知道吗，Nancy？你这种直观理解就是投机取巧。取巧解决不了真问题。"</p>
+      <p>Nancy愣了一下。</p>
+      <p><span class="speaker">Dr. Math：</span>"比如，你能用你的醉汉比喻解释为什么离散特征上的扩散和连续特征上的扩散不一样吗？"</p>
+      <p>Nancy张了张嘴，没说话。</p>
+      <p class="thought">Dr. Math击中要害了。这个问题确实很深刻...</p>
+      <p>[[突然，我有了个想法->Inspiration]]</p>
+    `
+  };
+
+  story.passages['TryToMediate'] = {
+    content: `
+      <p><span class="speaker">我：</span>"等等，你们都有道理。Nancy的直观解释帮助入门，Dr. Math的数学保证严谨..."</p>
+      <p>两人同时看向我。</p>
+      <p><span class="speaker">Nancy：</span>"可是严谨有什么用？如果没人能理解？"</p>
+      <p><span class="speaker">Dr. Math：</span>"理解错误比不理解更糟糕！"</p>
+      <p>我的调解似乎让他们更激动了。</p>
+      <p><span class="speaker">Dr. Math：</span>"Nancy，告诉我，为什么离散情况下我们的理论工具那么贫乏？"</p>
+      <p>Nancy沉默了。</p>
+      <p class="thought">这个问题...似乎触及了某个关键点。</p>
+      <p>[[我开始思考这个问题->Inspiration]]</p>
+    `
+  };
+
+  story.passages['AskFlowMatching'] = {
+    content: `
+      <p><span class="speaker">我：</span>"那个...flow matching和diffusion model的区别呢？"</p>
+      <p>两人都停下来看着我。</p>
+      <p><span class="speaker">Nancy：</span>"哦这个简单，diffusion就像走路时盯着脚尖看，一步一步慢慢走。Flow matching呢，就像直接盯着目标，嗖——"</p>
+      <p>她做了个抛物线的手势。</p>
+      <p><span class="speaker">Dr. Math：</span>"错！Flow matching是通过构造确定性的常微分方程——"</p>
+      <p><span class="speaker">Nancy：</span>"又来了！我说的有错吗？一个是醉汉摸索，一个是开虫洞直接跳！"</p>
+      <p><span class="speaker">Dr. Math：</span>"虫洞？！这种比喻完全没有数学依据！"</p>
+      <p class="thought">但是...虫洞和醉汉...连续和离散...突然间，我好像看到了什么...</p>
+      <p>[[一个想法在脑海中成形->Inspiration]]</p>
+    `
+  };
+
+  // 第四幕：融合
+  story.passages['Inspiration'] = {
+    content: `
+      <h2>第四幕：融合</h2>
+      <p>我看着手里的餐巾纸，突然有个想法。我开始在上面画起来。</p>
+      <p><span class="speaker">我：</span>"等等，我有个问题..."</p>
+      <p>两位专家停下争吵，看向我。</p>
+      <p><span class="speaker">我：</span>"连续的扩散和离散的扩散，为什么不一样？如果我们能在它们之间滑动呢？"</p>
+      <p>我继续在餐巾纸上画："就像...如果那个醉汉走在棋盘上，我们把格子变得越来越小..."</p>
+      <p>该怎么解释这个想法？</p>
+      <ul class="choice-list">
+        <li>[[用视觉化的方式解释->VisualExplanation]]</li>
+        <li>[[尝试用数学语言->MathExplanation]]</li>
+        <li>[[结合两种方式->CombinedExplanation]]</li>
+      </ul>
+    `
+  };
+
+  story.passages['VisualExplanation'] = {
+    content: `
+      <p><span class="speaker">我：</span>"看，从大格子到小格子，最后格子小到看不见——离散到底有多离散？"</p>
+      <p>Nancy猛地拍桌子："对！太棒了！醉汉在越来越细的格子上跳！"</p>
+      <p>Dr. Math皱眉沉思，然后表情变了："啊...你其实是在描述高斯mollifier。当核宽度趋于零..."</p>
+      <p><span class="speaker">Nancy：</span>"她是说我们可以实时看着离散变成连续！从像素风到高清，perfect！"</p>
+      <p>两位专家开始在我的餐巾纸上补充细节，一个画格子，一个写公式。</p>
+      <p class="thought">原来...原来外行人的视角也有价值？</p>
+      <p>[[他们开始合作了->Collaboration]]</p>
+    `
+  };
+
+  story.passages['MathExplanation'] = {
+    content: `
+      <p><span class="speaker">我：</span>"如果我们定义一系列越来越细的离散化..."</p>
+      <p>我努力用刚学到的词汇："每个level都是一个...呃...近似？"</p>
+      <p>Dr. Math眼睛亮了："对！这是测度的弱收敛！"</p>
+      <p><span class="speaker">Nancy：</span>"等等，这其实很酷！每个level都可以可视化！"</p>
+      <p>Dr. Math开始快速写公式，Nancy则画起了示意图。</p>
+      <p class="thought">我的笨拙尝试竟然启发了他们...</p>
+      <p>[[看着他们合作->Collaboration]]</p>
+    `
+  };
+
+  story.passages['CombinedExplanation'] = {
+    content: `
+      <p><span class="speaker">我：</span>"就像把连续的世界切成格子，然后让格子越来越小，直到看不出区别..."</p>
+      <p>我边说边画："这样我们就能看到离散是怎么变成连续的。"</p>
+      <p>Nancy和Dr. Math同时说："天才！"</p>
+      <p>他们对视一眼，都笑了。</p>
+      <p><span class="speaker">Dr. Math：</span>"从数学上讲，这是一个很优雅的框架..."</p>
+      <p><span class="speaker">Nancy：</span>"而且可以做成超酷的可视化！"</p>
+      <p class="thought">我做了什么？我统一了两个世界？</p>
+      <p>[[他们开始激动地讨论->Collaboration]]</p>
+    `
+  };
+
+  story.passages['Collaboration'] = {
+    content: `
+      <p>接下来的一个小时，咖啡店成了临时研究室。</p>
+      <p>Nancy和Dr. Math不再争吵，而是互相补充。一个提供直觉，一个提供严谨。</p>
+      <p><span class="speaker">Nancy：</span>"晓琳，你愿意和我们一起把这个想法写成论文吗？"</p>
+      <p><span class="speaker">我：</span>"论文？可是我...我不懂数学啊..."</p>
+      <p><span class="speaker">Dr. Math：</span>"你不需要懂所有数学。你的直觉和提问方式，恰恰是我们需要的。"</p>
+      <p class="thought">技术考古...也许不只是挖掘过去，也可以参与创造未来？</p>
+      <p>咖啡已经凉了，但我心里很暖。</p>
+      <p>[[六个月后...->Epilogue]]</p>
+    `
+  };
+
+  // 尾声
+  story.passages['Epilogue'] = {
+    content: `
+      <h2>尾声：六个月后</h2>
+      <p>我盯着邮件通知，不敢相信自己的眼睛。</p>
+      <p>"Bridging Discrete and Continuous Diffusion Models via Progressive Grid Refinement"</p>
+      <p>作者：Nancy Zhang, Xiaolin Li, Mathias Erdmann。</p>
+      <p>被顶会接收了。</p>
+      <p>我的第一篇AI论文。虽然我主要贡献是那个"棋盘"的想法和一些实验设计，但Nancy和Dr. Math坚持把我列为共同作者。</p>
+      <p><span class="speaker">导师：</span>"晓琳！听说你的论文中了？恭喜！下周能来我的研讨会讲讲你的'技术考古'方法吗？"</p>
+      <p>手机震动，是Nancy发来的消息："庆祝一下？还是那家咖啡店？"</p>
+      <p>紧接着是Dr. Math："我也去。这次我试着不讲方程。"</p>
+      <p>Nancy："[笑哭]你做不到的。"</p>
+      <p class="thought">原来，技术和人文不是对立的。原来，外行人的视角也能启发内行。原来，我不需要害怕被AI取代——我可以用自己的方式，参与塑造它的未来。</p>
+      <p>窗外阳光正好。我收拾东西，准备去赴约。</p>
+      <p>这一次，我不再只是个记录者了。</p>
+      <br>
+      <p style="text-align:center">【完】</p>
+      <br>
+      <p style="text-align:center">[[重新开始->Start]]</p>
+    `
+  };
+
+  // 初始化
+  window.showPassage = showPassage;
+  showPassage('Start');
+};
+</script>
+</head>
+<body>
+  <div id="passage-container">
+    加载中...
+  </div>
+</body>
+</html>
